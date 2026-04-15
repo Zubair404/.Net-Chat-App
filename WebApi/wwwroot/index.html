@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>SignalR Test</title>
+  <style>body{font-family:Segoe UI,Arial;margin:20px}label{display:block;margin-top:8px}#messages{border:1px solid #ddd;padding:10px;height:300px;overflow:auto}</style>
+</head>
+<body>
+  <h2>SignalR Test Page</h2>
+
+  <label>Username: <input id="username" value="dev" /></label>
+  <label>Chat room (optional): <input id="chatroom" placeholder="room1" /></label>
+
+  <button id="connect">Connect & Join (global)</button>
+  <button id="joinRoom">Join Specific Room</button>
+
+  <div id="messages"></div>
+
+  <script src="https://unpkg.com/@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+  <script>
+    const messages = document.getElementById('messages');
+    function addMessage(text){
+      const p = document.createElement('div');
+      p.textContent = text;
+      messages.appendChild(p);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl('/Chat')
+      .withAutomaticReconnect()
+      .build();
+
+    connection.on('ReceiveMessage', (user, message) => {
+      addMessage(`${user}: ${message}`);
+    });
+
+    document.getElementById('connect').addEventListener('click', async () => {
+      const user = document.getElementById('username').value || 'dev';
+      try {
+        await connection.start();
+        addMessage('Connected to hub');
+        await connection.invoke('JoinChat', { UserName: user, ChatRoom: '' });
+      } catch (err) {
+        addMessage('Connection error: ' + err);
+      }
+    });
+
+    document.getElementById('joinRoom').addEventListener('click', async () => {
+      const user = document.getElementById('username').value || 'dev';
+      const room = document.getElementById('chatroom').value || 'default';
+      try {
+        if (connection.state !== signalR.HubConnectionState.Connected) {
+          await connection.start();
+          addMessage('Connected to hub');
+        }
+        await connection.invoke('JoinSpecificChatRoom', { UserName: user, ChatRoom: room });
+      } catch (err) {
+        addMessage('Room join error: ' + err);
+      }
+    });
+  </script>
+</body>
+</html>

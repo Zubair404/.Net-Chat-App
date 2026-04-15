@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Use ASP.NET Core SignalR (built into the shared framework for ASP.NET Core apps targeting net10.0)
+         and avoid referencing the old Microsoft.AspNet.SignalR (for .NET Framework) which brings
+         transitive vulnerable packages like Owin/Newtonsoft.Json/jQuery. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
+    <!-- Use the meta-package for Swashbuckle to provide SwaggerGen and SwaggerUI support -->
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+  </ItemGroup>
+
+</Project>
